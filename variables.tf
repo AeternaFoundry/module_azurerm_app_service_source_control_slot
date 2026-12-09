@@ -20,6 +20,10 @@ Optional:
             - registry_url (required)
             - registry_username (optional)
         - generate_workflow_file (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
 EOT
 
   type = map(object({
@@ -43,6 +47,44 @@ EOT
       }))
       generate_workflow_file = optional(bool)
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_source_control_slots : (
+        v.repo_url == null || (length(v.repo_url) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_source_control_slots : (
+        v.branch == null || (length(v.branch) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_source_control_slots : (
+        v.github_action_configuration == null || (v.github_action_configuration.code_configuration == null || (contains(["dotnetcore", "spring", "tomcat", "node", "python"], v.github_action_configuration.code_configuration.runtime_stack)))
+      )
+    ])
+    error_message = "must be one of: dotnetcore, spring, tomcat, node, python"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_source_control_slots : (
+        v.github_action_configuration == null || (v.github_action_configuration.code_configuration == null || (length(v.github_action_configuration.code_configuration.runtime_version) > 0))
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 

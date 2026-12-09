@@ -31,5 +31,14 @@ resource "azurerm_app_service_source_control_slot" "app_service_source_control_s
       generate_workflow_file = github_action_configuration.value.generate_workflow_file
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+    }
+  }
 }
 
