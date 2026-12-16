@@ -56,6 +56,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.app_service_source_control_slots : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.slot_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.app_service_source_control_slots : (
         v.repo_url == null || (length(v.repo_url) > 0)
       )
     ])
@@ -75,7 +83,7 @@ EOT
         v.github_action_configuration == null || (v.github_action_configuration.code_configuration == null || (contains(["dotnetcore", "spring", "tomcat", "node", "python"], v.github_action_configuration.code_configuration.runtime_stack)))
       )
     ])
-    error_message = "must be one of: dotnetcore, spring, tomcat, node, python"
+    error_message = "must be one of: \"dotnetcore\", \"spring\", \"tomcat\", \"node\", \"python\""
   }
   validation {
     condition = alltrue([
@@ -85,6 +93,5 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
